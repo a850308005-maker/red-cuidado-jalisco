@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red de Cuidado Jalisco — Guía de Bolsillo Digital</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans (600, 700) & Inter (400, 500, 600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            bone: '#F8F7F4',
+            cardborder: '#E5E2DC',
+            petrol: {
+              DEFAULT: '#1E3F4D',
+              hover: '#16303B',
+              light: '#EBF1F3',
+            },
+            sage: {
+              DEFAULT: '#4B7A68',
+              soft: '#EDF3F0',
+              dark: '#385D4F',
+            },
+            terracotta: {
+              DEFAULT: '#C97A4B',
+              soft: '#FDF4EE',
+              dark: '#A86238',
+            },
+            charcoal: {
+              DEFAULT: '#2B2E33',
+              muted: '#5A6068',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F7F4;
+      color: #2B2E33;
+      line-height: 1.65;
+    }
+
+    /* Transiciones serenas de 200ms sin movimientos bruscos */
+    .view-panel {
+      display: none;
+      opacity: 0;
+      transition: opacity 200ms ease-in-out;
+    }
+    .view-panel.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Tarjetas editoriales limpias */
+    .pocket-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E2DC;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(30, 63, 77, 0.03);
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .pocket-card:hover {
+      border-color: #4B7A68;
+      box-shadow: 0 6px 20px rgba(30, 63, 77, 0.06);
+    }
+
+    /* Acordeones suaves */
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 240ms ease-in-out;
+    }
+    .accordion-item.open .accordion-body {
+      max-height: 600px;
+    }
+    .accordion-item.open .accordion-icon {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-soft selection:text-petrol">
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA DE SALIDA RÁPIDA (PRIVACIDAD INMEDIATA)                      -->
+  <!-- ===================================================================== -->
+  <div id="quick-exit-screen" class="hidden fixed inset-0 z-50 bg-[#F8F7F4] text-[#2B2E33] overflow-y-auto">
+    <div class="max-w-3xl mx-auto px-6 py-12">
+      <div class="flex items-center justify-between pb-6 border-b border-[#E5E2DC]">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-[#5A6068] font-medium">Boletín Meteorológico Regional</span>
+          <h1 class="font-display text-2xl font-bold text-[#1E3F4D] mt-1">Pronóstico del Tiempo · Área Metropolitana de Guadalajara</h1>
+        </div>
+        <button onclick="restoreFromQuickExit()" class="px-4 py-2 rounded-xl border border-[#E5E2DC] bg-white text-xs font-medium text-[#5A6068] hover:text-[#1E3F4D] hover:border-[#1E3F4D] transition-colors">
+          Volver a la guía
+        </button>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-[#E5E2DC]">
+          <span class="text-xs text-[#5A6068]">Hoy · Tarde</span>
+          <p class="font-display text-3xl font-bold text-[#1E3F4D] mt-2">25 °C</p>
+          <p class="text-sm text-[#5A6068] mt-1">Cielo parcialmente despejado, viento ligero del oeste a 12 km/h.</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-[#E5E2DC]">
+          <span class="text-xs text-[#5A6068]">Mañana</span>
+          <p class="font-display text-3xl font-bold text-[#1E3F4D] mt-2">26 °C / 11 °C</p>
+          <p class="text-sm text-[#5A6068] mt-1">Mañana fresca y tarde templada. Sin probabilidad de lluvia.</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-[#E5E2DC]">
+          <span class="text-xs text-[#5A6068]">Calidad del Aire</span>
+          <p class="font-display text-xl font-bold text-[#4B7A68] mt-2">Aceptable (48 IMECA)</p>
+          <p class="text-sm text-[#5A6068] mt-1">Condiciones favorables para actividades cotidianas al aire libre.</p>
+        </div>
+      </div>
+
+      <div class="mt-6 bg-white p-6 rounded-2xl border border-[#E5E2DC]">
+        <h2 class="font-display font-semibold text-base text-[#1E3F4D]">Notas culturales y agenda local</h2>
+        <p class="text-sm text-[#5A6068] mt-2">
+          Durante esta semana continúan los recorridos botánicos en el Bosque Los Colomos y las exposiciones abiertas en el centro histórico de Tlaquepaque y Zapopan con entrada libre para residentes.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR MINIMALISTA Y FIJA                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#F8F7F4]/95 backdrop-blur-sm border-b border-[#E5E2DC]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        
+        <!-- Logotipo / Identidad Comunitaria -->
+        <button onclick="switchSection('inicio')" class="flex items-center gap-3 text-left focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-sage-soft border border-sage/25 flex items-center justify-center shrink-0">
+            <!-- Ícono SVG estilo Lucide/Phosphor redondeado: Brújula / Cuidado -->
+            <svg class="w-5 h-5 text-sage" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-bold text-base sm:text-lg text-petrol block leading-tight">
+              Red de Cuidado Jalisco
+            </span>
+            <span class="text-xs text-charcoal-muted block">Guía de Bolsillo Digital</span>
+          </div>
+        </button>
+
+        <!-- Menú Principal de 4 Secciones Clave (Desktop) -->
+        <nav class="hidden md:flex items-center gap-1.5" aria-label="Menú principal">
+          <button onclick="switchSection('inicio')" data-tab="inicio" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium bg-petrol text-white transition-colors duration-200">
+            Inicio
+          </button>
+          <button onclick="switchSection('prevencion')" data-tab="prevencion" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium text-charcoal-muted hover:text-petrol hover:bg-white transition-colors duration-200">
+            Prevención
+          </button>
+          <button onclick="switchSection('actuar')" data-tab="actuar" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium text-charcoal-muted hover:text-petrol hover:bg-white transition-colors duration-200">
+            Actuar / Reportar
+          </button>
+          <button onclick="switchSection('evaluacion')" data-tab="evaluacion" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium text-charcoal-muted hover:text-petrol hover:bg-white transition-colors duration-200">
+            Evaluación UX
+          </button>
+        </nav>
+
+        <!-- Botón Discreto de Salida Rápida + Menú Móvil -->
+        <div class="flex items-center gap-2">
+          <button onclick="triggerQuickExit()" title="Ocultar esta guía inmediatamente" class="px-3.5 py-2 rounded-xl bg-terracotta-soft border border-terracotta/30 text-terracotta-dark hover:bg-terracotta hover:text-white text-xs sm:text-sm font-medium transition-colors duration-200 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Salida Rápida</span>
+          </button>
+
+          <button onclick="toggleMobileNav()" class="md:hidden p-2 rounded-xl border border-cardborder bg-white text-petrol" aria-label="Abrir navegación">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menú Desplegable Móvil -->
+      <div id="mobile-nav" class="hidden md:hidden pb-4 pt-2 border-t border-cardborder space-y-1">
+        <button onclick="switchSection('inicio'); toggleMobileNav()" data-tab="inicio" class="nav-tab block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium bg-petrol text-white">Inicio</button>
+        <button onclick="switchSection('prevencion'); toggleMobileNav()" data-tab="prevencion" class="nav-tab block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-charcoal">Prevención</button>
+        <button onclick="switchSection('actuar'); toggleMobileNav()" data-tab="actuar" class="nav-tab block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-charcoal">Actuar / Reportar</button>
+        <button onclick="switchSection('evaluacion'); toggleMobileNav()" data-tab="evaluacion" class="nav-tab block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-charcoal">Evaluación UX</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <main class="flex-grow">
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 1: INICIO (HERO DIRECTO + 3 ACCESOS RÁPIDOS + CONTENCIÓN)    -->
+    <!-- =================================================================== -->
+    <section id="panel-inicio" class="view-panel active">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-14">
+        
+        <!-- Etiqueta Comunitaria Serena -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-soft border border-sage/20 text-sage-dark text-xs sm:text-sm font-medium mb-6">
+          <span class="w-2 h-2 rounded-full bg-sage"></span>
+          Hecha por y para ciudadanos en Jalisco · Cuidado mutuo y acción clara
+        </div>
+
+        <!-- Hero Section Directo (Sin rodeos) -->
+        <div class="max-w-3xl">
+          <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-petrol leading-tight tracking-tight">
+            Cuidarnos entre nosotros empieza con información clara y a la mano.
+          </h1>
+          <p class="text-base sm:text-lg text-charcoal-muted mt-4 leading-relaxed">
+            Una guía de bolsillo para prevenir riesgos en tus traslados, verificar ofertas de empleo y saber exactamente qué hacer en las primeras horas si alguien no regresa a casa.
+          </p>
+        </div>
+
+        <!-- 3 Botones Grandes de Acceso Rápido -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10">
+          
+          <!-- Botón 1: Voy a salir -->
+          <button onclick="goToPreventionTopic('transporte')" class="pocket-card p-6 text-left group flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-petrol/30">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-petrol-light text-petrol flex items-center justify-center mb-5 group-hover:bg-petrol group-hover:text-white transition-colors duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <h2 class="font-display text-xl font-bold text-petrol">Voy a salir</h2>
+              <p class="text-sm text-charcoal-muted mt-2">
+                Prevención en transporte público, taxis de plataforma y cómo compartir tu ruta de forma segura.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-petrol mt-6">
+              Ver consejos de traslado
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          </button>
+
+          <!-- Botón 2: Busco empleo -->
+          <button onclick="goToPreventionTopic('empleo')" class="pocket-card p-6 text-left group flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-sage/30">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-sage-soft text-sage flex items-center justify-center mb-5 group-hover:bg-sage group-hover:text-white transition-colors duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </div>
+              <h2 class="font-display text-xl font-bold text-petrol">Busco empleo</h2>
+              <p class="text-sm text-charcoal-muted mt-2">
+                Señales para identificar vacantes falsas en redes o centrales camioneras y verificar empresas reales.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-sage-dark mt-6">
+              Verificar oferta laboral
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          </button>
+
+          <!-- Botón 3: Emergencia -->
+          <button onclick="switchSection('actuar')" class="pocket-card p-6 text-left group flex flex-col justify-between border-terracotta/40 bg-terracotta-soft/40 focus:outline-none focus:ring-2 focus:ring-terracotta/30">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-terracotta-soft text-terracotta-dark flex items-center justify-center mb-5 group-hover:bg-terracotta group-hover:text-white transition-colors duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <h2 class="font-display text-xl font-bold text-petrol">Emergencia</h2>
+              <p class="text-sm text-charcoal-muted mt-2">
+                Protocolo paso a paso de primeras horas, líneas directas en Jalisco y aviso comunitario sin espera.
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-dark mt-6">
+              Actuar ahora (sin esperar 72 h)
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Bloque de Calma y Recordatorio Legal Esencial -->
+        <div class="mt-12 bg-white border border-cardborder rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-1.5 max-w-2xl">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sage-dark">Dato clave para toda familia en Jalisco</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-petrol">
+              No tienes que esperar 72 horas para pedir ayuda.
+            </h3>
+            <p class="text-sm text-charcoal-muted">
+              Por ley, la búsqueda debe iniciar desde el primer minuto en que pierdes comunicación con alguien. Respira hondo, reúne una foto reciente y acude a tu red cercana.
+            </p>
+          </div>
+          <button onclick="switchSection('actuar')" class="px-5 py-3 rounded-xl bg-petrol hover:bg-petrol-hover text-white text-sm font-medium shrink-0 transition-colors duration-200">
+            Preparar tarjeta de emergencia
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 2: PREVENCIÓN (TARJETAS EDITORIALES + ILUSTRACIONES SVG)     -->
+    <!-- =================================================================== -->
+    <section id="panel-prevencion" class="view-panel">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16">
+        
+        <div class="max-w-2xl">
+          <span class="text-xs font-semibold uppercase tracking-wider text-sage-dark">Cuidado Cotidiano</span>
+          <h1 class="font-display text-3xl font-bold text-petrol mt-1">Prevención sin miedo</h1>
+          <p class="text-base text-charcoal-muted mt-3">
+            Hábitos sencillos y acuerdos entre familiares o amistades para reducir riesgos en situaciones diarias de movilidad, trabajo y redes digitales.
+          </p>
+        </div>
+
+        <!-- 3 Escenarios de Prevención con Ilustraciones Planas Editoriales -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-10">
+          
+          <!-- Tarjeta A: Transporte y Traslados -->
+          <article id="card-transporte" class="pocket-card overflow-hidden flex flex-col">
+            <!-- Ilustración Flat Editorial: Esperar transporte y compartir ubicación -->
+            <div class="bg-petrol-light/70 p-6 flex items-center justify-center border-b border-cardborder">
+              <svg class="w-full max-w-[230px] h-36" viewBox="0 0 240 150" fill="none">
+                <!-- Fondo urbano suave -->
+                <rect x="20" y="122" width="200" height="4" rx="2" fill="#CBD5E1"/>
+                <!-- Parabús minimalista -->
+                <rect x="38" y="36" width="6" height="86" rx="3" fill="#1E3F4D"/>
+                <rect x="30" y="34" width="64" height="8" rx="4" fill="#1E3F4D"/>
+                <rect x="50" y="54" width="32" height="22" rx="4" fill="#FFFFFF" stroke="#4B7A68" stroke-width="2"/>
+                <circle cx="66" cy="65" r="4" fill="#C97A4B"/>
+                <!-- Persona esperando con calma y teléfono -->
+                <circle cx="122" cy="58" r="11" fill="#1E3F4D"/>
+                <path d="M104 122C104 103 111 76 122 76C133 76 140 103 140 122" fill="#4B7A68"/>
+                <!-- Destello de ubicación compartida -->
+                <rect x="148" y="44" width="54" height="36" rx="10" fill="#FFFFFF" stroke="#4B7A68" stroke-width="2"/>
+                <path d="M175 53C171.7 53 169 55.7 169 59C169 63.5 175 69 175 69C175 69 181 63.5 181 59C181 55.7 178.3 53 175 53Z" fill="#C97A4B"/>
+                <circle cx="175" cy="59" r="2" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-petrol-light text-petrol text-xs font-semibold">Transporte y Traslados</span>
+                <h2 class="font-display text-xl font-bold text-petrol mt-3">Acuerdos antes de abordar</h2>
+                <ul class="mt-4 space-y-3 text-sm text-charcoal">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Comparte ubicación en tiempo real</strong> en WhatsApp o Telegram con una persona de confianza al subir a un taxi o plataforma.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Verifica placas y modelo</strong> antes de abrir la puerta y pide al conductor que confirme tu nombre.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Palabra clave familiar:</strong> Acuerda un emoji o frase corta que signifique <em>"llámame ahora con un pretexto"</em>.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tarjeta B: Ofertas de Empleo -->
+          <article id="card-empleo" class="pocket-card overflow-hidden flex flex-col">
+            <!-- Ilustración Flat Editorial: Revisar oferta laboral con lupa -->
+            <div class="bg-sage-soft p-6 flex items-center justify-center border-b border-cardborder">
+              <svg class="w-full max-w-[230px] h-36" viewBox="0 0 240 150" fill="none">
+                <rect x="20" y="122" width="200" height="4" rx="2" fill="#CBD5E1"/>
+                <!-- Documento de oferta laboral -->
+                <rect x="56" y="26" width="88" height="96" rx="10" fill="#FFFFFF" stroke="#1E3F4D" stroke-width="2"/>
+                <rect x="70" y="42" width="44" height="6" rx="3" fill="#1E3F4D"/>
+                <rect x="70" y="56" width="60" height="5" rx="2.5" fill="#CBD5E1"/>
+                <rect x="70" y="68" width="52" height="5" rx="2.5" fill="#CBD5E1"/>
+                <rect x="70" y="84" width="36" height="14" rx="6" fill="#EDF3F0"/>
+                <!-- Lupa de verificación -->
+                <circle cx="152" cy="76" r="22" fill="#FFFFFF" stroke="#4B7A68" stroke-width="3"/>
+                <path d="M144 76L150 82L161 70" stroke="#4B7A68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="168" y1="92" x2="184" y2="108" stroke="#1E3F4D" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-sage-soft text-sage-dark text-xs font-semibold">Empleo Seguro</span>
+                <h2 class="font-display text-xl font-bold text-petrol mt-3">Falsas vacantes en Jalisco</h2>
+                <ul class="mt-4 space-y-3 text-sm text-charcoal">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-terracotta mt-2 shrink-0"></span>
+                    <span><strong>Desconfía de sueldos irreales</strong> sin experiencia previa ni requisitos claros publicados solo en grupos informales.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-terracotta mt-2 shrink-0"></span>
+                    <span><strong>Nunca aceptes citas en centrales camioneras</strong> (como Central Nueva) o puntos aislados para "traslados inmediatos".</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Avisa a tu red:</strong> Envía dirección exacta, nombre del reclutador y captura de la vacante antes de ir a entrevista.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tarjeta C: Redes y Citas -->
+          <article id="card-redes" class="pocket-card overflow-hidden flex flex-col">
+            <!-- Ilustración Flat Editorial: Cuidado digital y encuentro seguro -->
+            <div class="bg-terracotta-soft p-6 flex items-center justify-center border-b border-cardborder">
+              <svg class="w-full max-w-[230px] h-36" viewBox="0 0 240 150" fill="none">
+                <rect x="20" y="122" width="200" height="4" rx="2" fill="#CBD5E1"/>
+                <!-- Dispositivo móvil -->
+                <rect x="84" y="24" width="72" height="98" rx="12" fill="#FFFFFF" stroke="#1E3F4D" stroke-width="2"/>
+                <circle cx="120" cy="112" r="3" fill="#CBD5E1"/>
+                <!-- Burbujas de conversación y escudo -->
+                <rect x="96" y="42" width="48" height="16" rx="8" fill="#EDF3F0"/>
+                <rect x="96" y="64" width="38" height="16" rx="8" fill="#FDF4EE"/>
+                <circle cx="164" cy="48" r="16" fill="#4B7A68"/>
+                <path d="M164 41L170 44V49C170 53 167.4 56.5 164 58C160.6 56.5 158 53 158 49V44L164 41Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-1 rounded-lg bg-terracotta-soft text-terracotta-dark text-xs font-semibold">Redes y Encuentros</span>
+                <h2 class="font-display text-xl font-bold text-petrol mt-3">Conocer a alguien en persona</h2>
+                <ul class="mt-4 space-y-3 text-sm text-charcoal">
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Siempre en lugares públicos y concurridos</strong> (cafeterías, plazas o centros culturales) y llega por tus propios medios.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Revisa privacidad de tus redes:</strong> Evita publicar rutinas diarias, horarios escolares o ubicación de tu domicilio.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage mt-2 shrink-0"></span>
+                    <span><strong>Lleva batería suficiente</strong> y activa el contacto de emergencia en la pantalla bloqueada de tu celular.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Acordeones de Lista de Verificación Rápida -->
+        <div class="mt-12">
+          <h2 class="font-display text-xl font-bold text-petrol mb-2">Listas de bolsillo desplegables</h2>
+          <p class="text-sm text-charcoal-muted mb-5">Despliega solo la guía que necesites consultar ahora.</p>
+
+          <div class="space-y-3">
+            <div class="accordion-item pocket-card overflow-hidden">
+              <button onclick="toggleAccordion(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-display font-semibold text-petrol hover:bg-bone/60 transition-colors">
+                <span>Checklist: Qué configurar hoy mismo en tu teléfono (toma 2 minutos)</span>
+                <svg class="accordion-icon w-5 h-5 text-charcoal-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="accordion-body px-6 text-sm text-charcoal">
+                <div class="pb-5 pt-2 border-t border-cardborder space-y-2">
+                  <p>1. <strong>Ficha médica y contacto SOS:</strong> Configura tus contactos de emergencia visibles sin desbloquear la pantalla.</p>
+                  <p>2. <strong>Atajo de emergencia:</strong> Verifica si al presionar 5 veces el botón de encendido tu teléfono envía alerta con ubicación.</p>
+                  <p>3. <strong>Carpeta compartida:</strong> Guarda una fotografía reciente de rostro completo y datos básicos con tu familia cercana.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item pocket-card overflow-hidden">
+              <button onclick="toggleAccordion(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-display font-semibold text-petrol hover:bg-bone/60 transition-colors">
+                <span>Señales de alerta en ofertas laborales en redes sociales</span>
+                <svg class="accordion-icon w-5 h-5 text-charcoal-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="accordion-body px-6 text-sm text-charcoal">
+                <div class="pb-5 pt-2 border-t border-cardborder space-y-2">
+                  <p>• No mencionan razón social, RFC ni domicilio físico verificable de la empresa.</p>
+                  <p>• Piden viajar fuera del Área Metropolitana de Guadalajara o hacia otros estados con "todos los gastos pagados" el mismo día.</p>
+                  <p>• Solicitan acudir solo, sin avisar a familiares, o piden entregar identificación oficial antes de firmar contrato.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 3: ACTUAR / REPORTAR (PROTOCOLO + ACORDEONES + FORMULARIO)  -->
+    <!-- =================================================================== -->
+    <section id="panel-actuar" class="view-panel">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16">
+        
+        <div class="max-w-3xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-terracotta-soft text-terracotta-dark text-xs font-semibold">Paso a paso · Sin pánico</span>
+          <h1 class="font-display text-3xl font-bold text-petrol mt-2">Qué hacer en las primeras horas</h1>
+          <p class="text-base text-charcoal-muted mt-3">
+            Si no logras localizar a alguien cercano, mantén la calma y sigue este orden. Cada paso está pensado para aprovechar el tiempo sin saturarte.
+          </p>
+        </div>
+
+        <!-- Acordeones de Protocolo Paso a Paso -->
+        <div class="mt-8 space-y-3">
+          
+          <!-- Acordeón 1 -->
+          <div class="accordion-item pocket-card overflow-hidden open">
+            <button onclick="toggleAccordion(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-display font-semibold text-petrol hover:bg-bone/60 transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-petrol text-white text-xs font-bold flex items-center justify-center">1</span>
+                Reporta de inmediato (No esperes 72 horas)
+              </span>
+              <svg class="accordion-icon w-5 h-5 text-charcoal-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-body px-6 text-sm text-charcoal">
+              <div class="pb-5 pt-2 border-t border-cardborder space-y-2.5">
+                <p>Comunícate de inmediato con la <strong>Comisión de Búsqueda de Personas del Estado de Jalisco (COBUPEJ)</strong> al teléfono <strong>33 3145 6314</strong> (atención 24 horas) y al <strong>911</strong>.</p>
+                <p class="text-charcoal-muted">Si la persona es menor de 18 años, solicita la activación inmediata de <strong>Alerta AMBER</strong>. Si es mujer o niña, exige la activación del <strong>Protocolo Alba</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acordeón 2 -->
+          <div class="accordion-item pocket-card overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-display font-semibold text-petrol hover:bg-bone/60 transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-sage text-white text-xs font-bold flex items-center justify-center">2</span>
+                Datos que conviene tener a la mano
+              </span>
+              <svg class="accordion-icon w-5 h-5 text-charcoal-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-body px-6 text-sm text-charcoal">
+              <div class="pb-5 pt-2 border-t border-cardborder grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-bone">
+                  <strong class="text-petrol block">Identificación y rostro</strong>
+                  <span class="text-xs text-charcoal-muted">Nombre completo, edad, CURP y fotografía reciente sin filtros.</span>
+                </div>
+                <div class="p-3 rounded-xl bg-bone">
+                  <strong class="text-petrol block">Último contacto</strong>
+                  <span class="text-xs text-charcoal-muted">Hora exacta, colonia/municipio, ruta habitual y con quién iba.</span>
+                </div>
+                <div class="p-3 rounded-xl bg-bone">
+                  <strong class="text-petrol block">Vestimenta y objetos</strong>
+                  <span class="text-xs text-charcoal-muted">Ropa, calzado, mochila, accesorios o vehículo en el que viajaba.</span>
+                </div>
+                <div class="p-3 rounded-xl bg-bone">
+                  <strong class="text-petrol block">Señas particulares</strong>
+                  <span class="text-xs text-charcoal-muted">Estatura, complexión, tatuajes, lunares, cicatrices o lentes.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acordeón 3 -->
+          <div class="accordion-item pocket-card overflow-hidden">
+            <button onclick="toggleAccordion(this)" class="w-full px-6 py-4 text-left flex items-center justify-between font-display font-semibold text-petrol hover:bg-bone/60 transition-colors">
+              <span class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-terracotta text-white text-xs font-bold flex items-center justify-center">3</span>
+                Tus derechos ante autoridades y cuidado contra extorsiones
+              </span>
+              <svg class="accordion-icon w-5 h-5 text-charcoal-muted transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-body px-6 text-sm text-charcoal">
+              <div class="pb-5 pt-2 border-t border-cardborder space-y-2">
+                <p>• <strong>Resguardo urgente de cámaras:</strong> Solicita por escrito la preservación de grabaciones del Escudo Urbano C5 y comercios cercanos antes de que se sobrescriban.</p>
+                <p>• <strong>Protege tu teléfono personal:</strong> Al difundir una cédula en redes, utiliza los teléfonos oficiales de COBUPEJ o colectivos, nunca tu celular personal, para evitar llamadas de extorsión.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario Sereno: Red de Aviso / Registro de Apoyo o Tarjeta de Bolsillo -->
+        <div class="mt-12 pocket-card p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-cardborder">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-sage-dark">Herramienta Comunitaria</span>
+              <h2 class="font-display text-2xl font-bold text-petrol mt-1">Red de Aviso / Registro de Apoyo</h2>
+              <p class="text-sm text-charcoal-muted mt-1">
+                Elige si deseas crear tu <strong>Tarjeta Personal de Prevención</strong> para compartir antes de salir, o enviar un <strong>Aviso Comunitario / Pista</strong> de forma confidencial.
+              </p>
+            </div>
+
+            <!-- Selector de Modo del Formulario -->
+            <div class="inline-flex p-1 rounded-xl bg-bone border border-cardborder shrink-0">
+              <button type="button" id="mode-btn-tarjeta" onclick="setFormMode('tarjeta')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-petrol text-white transition-colors">
+                Mi Tarjeta de Salida
+              </button>
+              <button type="button" id="mode-btn-aviso" onclick="setFormMode('aviso')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-charcoal-muted hover:text-petrol transition-colors">
+                Enviar Aviso / Pista
+              </button>
+            </div>
+          </div>
+
+          <!-- MODO A: GENERADOR DE TARJETA DE BOLSILLO PERSONAL -->
+          <div id="form-wrapper-tarjeta" class="mt-6">
+            <form onsubmit="generatePocketCard(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Tu nombre completo *</label>
+                <input type="text" id="card-user-name" required placeholder="Ej. Andrea Morales" class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Contacto de confianza (Nombre y Tel.) *</label>
+                <input type="text" id="card-trusted-contact" required placeholder="Ej. Mamá · 33 1234 5678" class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Destino / Ruta de hoy *</label>
+                <input type="text" id="card-route" required placeholder="Ej. Línea 3 Tren Ligero hacia Zapopan Centro" class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Vestimenta actual / Seña rápida *</label>
+                <input type="text" id="card-outfit" required placeholder="Ej. Chamarra verde olivo, mochila negra" class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none">
+              </div>
+              <div class="sm:col-span-2 flex justify-end pt-2">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-medium transition-colors duration-200">
+                  Generar Tarjeta Lista para Compartir
+                </button>
+              </div>
+            </form>
+
+            <!-- Resultado de Tarjeta de Bolsillo Generada -->
+            <div id="generated-pocket-card" class="hidden mt-6 p-5 rounded-2xl bg-sage-soft border border-sage/30">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-sage-dark">Tarjeta de Cuidado Generada</span>
+                <button onclick="copyPocketSummary()" class="px-3.5 py-1.5 rounded-lg bg-petrol text-white text-xs font-medium hover:bg-petrol-hover transition-colors">
+                  Copiar mensaje para WhatsApp
+                </button>
+              </div>
+              <p id="pocket-card-preview" class="text-sm text-charcoal bg-white p-4 rounded-xl border border-cardborder leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- MODO B: FORMULARIO DE AVISO COMUNITARIO / PISTA -->
+          <div id="form-wrapper-aviso" class="hidden mt-6">
+            <form id="community-report-form" onsubmit="submitCommunityReport(event)" class="space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Municipio en Jalisco *</label>
+                  <select id="aviso-municipio" required class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none">
+                    <option value="">Selecciona municipio...</option>
+                    <option value="Guadalajara">Guadalajara</option>
+                    <option value="Zapopan">Zapopan</option>
+                    <option value="San Pedro Tlaquepaque">San Pedro Tlaquepaque</option>
+                    <option value="Tlajomulco de Zúñiga">Tlajomulco de Zúñiga</option>
+                    <option value="Tonalá">Tonalá</option>
+                    <option value="El Salto">El Salto</option>
+                    <option value="Lagos de Moreno">Lagos de Moreno</option>
+                    <option value="Puerto Vallarta">Puerto Vallarta</option>
+                    <option value="Otro municipio de Jalisco">Otro municipio de Jalisco</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Tipo de registro *</label>
+                  <select id="aviso-tipo" required class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none">
+                    <option value="Pista o avistamiento">Aportar pista o avistamiento</option>
+                    <option value="Alerta de vacante falsa">Reportar vacante laboral sospechosa</option>
+                    <option value="Solicitud de acompañamiento">Solicitar enlace con colectivo de apoyo</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-petrol uppercase mb-1.5">Detalles del reporte (lugar, fecha, descripción) *</label>
+                <textarea id="aviso-detalle" rows="3" required minlength="12" placeholder="Describe con calma los datos relevantes para ayudar a la comunidad..." class="w-full px-4 py-2.5 rounded-xl border border-cardborder bg-bone/50 text-sm focus:bg-white focus:border-petrol outline-none"></textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-bone border border-cardborder">
+                <label class="flex items-center gap-3 cursor-pointer text-sm text-charcoal">
+                  <input type="checkbox" id="aviso-anonimo" checked onchange="toggleAvisoContact()" class="w-4 h-4 accent-petrol rounded">
+                  <span>Enviar de manera <strong>100% anónima</strong> (sin guardar datos personales)</span>
+                </label>
+                <div id="aviso-contact-field" class="hidden w-full sm:w-64">
+                  <input type="text" id="aviso-contacto" placeholder="Teléfono o correo opcional" class="w-full px-3 py-2 rounded-lg border border-cardborder bg-white text-xs outline-none">
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-petrol hover:bg-petrol-hover text-white text-sm font-medium transition-colors duration-200">
+                  Enviar Aviso Comunitario
+                </button>
+              </div>
+            </form>
+
+            <!-- Confirmación Serena -->
+            <div id="aviso-confirmation" class="hidden mt-6 p-5 rounded-2xl bg-sage-soft border border-sage/30">
+              <h3 class="font-display font-bold text-base text-petrol">Aviso registrado con tranquilidad y confidencialidad</h3>
+              <p class="text-sm text-charcoal mt-1">
+                Gracias por sumar tu mirada al cuidado colectivo en Jalisco. Folio de referencia: <strong id="aviso-folio" class="font-mono text-petrol">RCJ-2026-0000</strong>.
+              </p>
+              <button onclick="resetAvisoForm()" class="mt-3 text-xs font-semibold text-sage-dark underline">
+                Registrar otro aviso
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 4: EVALUACIÓN UX (RÚBRICA INTERACTIVA + ANÁLISIS CRÍTICO)   -->
+    <!-- =================================================================== -->
+    <section id="panel-evaluacion" class="view-panel">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16">
+        
+        <div class="max-w-3xl">
+          <span class="text-xs font-semibold uppercase tracking-wider text-petrol">Herramienta Académica de Diseño de Interfaces</span>
+          <h1 class="font-display text-3xl font-bold text-petrol mt-1">Evaluación UX y Rúbrica de Mejora</h1>
+          <p class="text-base text-charcoal-muted mt-3">
+            Instrumento interactivo para evaluar críticamente este prototipo y los proyectos de otros equipos, verificando claridad, empatía visual e interacción.
+          </p>
+        </div>
+
+        <!-- Rúbrica Interactiva -->
+        <div class="pocket-card p-6 sm:p-8 mt-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-cardborder">
+            <div>
+              <h2 class="font-display text-xl font-bold text-petrol">Rúbrica de Co-evaluación de Prototipos Web</h2>
+              <p class="text-xs text-charcoal-muted mt-1">Selecciona el nivel observado en cada criterio para calcular la valoración global.</p>
+            </div>
+            <div class="px-5 py-3 rounded-xl bg-petrol-light border border-petrol/15 flex items-center gap-4 shrink-0">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-charcoal-muted block">Puntaje</span>
+                <span id="ux-total-score" class="font-display text-2xl font-bold text-petrol">20 / 20</span>
+              </div>
+              <span id="ux-level-label" class="px-3 py-1 rounded-lg bg-sage text-white text-xs font-semibold">Sobresaliente</span>
+            </div>
+          </div>
+
+          <div class="divide-y divide-cardborder mt-2">
+            <!-- Criterio 1 -->
+            <div class="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-6">
+                <h3 class="font-display font-semibold text-base text-petrol">1. Atmósfera de Calma y Paleta Cromática</h3>
+                <p class="text-xs text-charcoal-muted mt-1">Evita el sensacionalismo; utiliza blanco hueso, azul petróleo, verde salvia y terracota apagado sin rojo alarmista.</p>
+              </div>
+              <div class="lg:col-span-6 grid grid-cols-4 gap-2">
+                <button type="button" onclick="updateRubric(0, 4, this)" class="rubric-opt-0 py-2 px-2 rounded-xl text-xs font-semibold bg-petrol text-white border border-petrol">4 · Logrado</button>
+                <button type="button" onclick="updateRubric(0, 3, this)" class="rubric-opt-0 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">3 · Bueno</button>
+                <button type="button" onclick="updateRubric(0, 2, this)" class="rubric-opt-0 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">2 · Básico</button>
+                <button type="button" onclick="updateRubric(0, 1, this)" class="rubric-opt-0 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">1 · Inicial</button>
+              </div>
+            </div>
+
+            <!-- Criterio 2 -->
+            <div class="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-6">
+                <h3 class="font-display font-semibold text-base text-petrol">2. Claridad bajo Presión y Jerarquía Tipográfica</h3>
+                <p class="text-xs text-charcoal-muted mt-1">Títulos firmes en Plus Jakarta Sans, lectura descansada en Inter (1.65) y aire visual entre bloques.</p>
+              </div>
+              <div class="lg:col-span-6 grid grid-cols-4 gap-2">
+                <button type="button" onclick="updateRubric(1, 4, this)" class="rubric-opt-1 py-2 px-2 rounded-xl text-xs font-semibold bg-petrol text-white border border-petrol">4 · Logrado</button>
+                <button type="button" onclick="updateRubric(1, 3, this)" class="rubric-opt-1 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">3 · Bueno</button>
+                <button type="button" onclick="updateRubric(1, 2, this)" class="rubric-opt-1 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">2 · Básico</button>
+                <button type="button" onclick="updateRubric(1, 1, this)" class="rubric-opt-1 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">1 · Inicial</button>
+              </div>
+            </div>
+
+            <!-- Criterio 3 -->
+            <div class="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-6">
+                <h3 class="font-display font-semibold text-base text-petrol">3. Variedad y Pertinencia de Interacciones</h3>
+                <p class="text-xs text-charcoal-muted mt-1">Integra navegación por pestañas, Salida Rápida, 3 accesos directos, acordeones y formulario dual funcional.</p>
+              </div>
+              <div class="lg:col-span-6 grid grid-cols-4 gap-2">
+                <button type="button" onclick="updateRubric(2, 4, this)" class="rubric-opt-2 py-2 px-2 rounded-xl text-xs font-semibold bg-petrol text-white border border-petrol">4 · Logrado</button>
+                <button type="button" onclick="updateRubric(2, 3, this)" class="rubric-opt-2 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">3 · Bueno</button>
+                <button type="button" onclick="updateRubric(2, 2, this)" class="rubric-opt-2 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">2 · Básico</button>
+                <button type="button" onclick="updateRubric(2, 1, this)" class="rubric-opt-2 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">1 · Inicial</button>
+              </div>
+            </div>
+
+            <!-- Criterio 4 -->
+            <div class="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-6">
+                <h3 class="font-display font-semibold text-base text-petrol">4. Estilo Gráfico Editorial y Cero Ruido Visual</h3>
+                <p class="text-xs text-charcoal-muted mt-1">Ilustraciones planas humanas, sin pop-ups invasivos, sin banners ni animaciones estridentes.</p>
+              </div>
+              <div class="lg:col-span-6 grid grid-cols-4 gap-2">
+                <button type="button" onclick="updateRubric(3, 4, this)" class="rubric-opt-3 py-2 px-2 rounded-xl text-xs font-semibold bg-petrol text-white border border-petrol">4 · Logrado</button>
+                <button type="button" onclick="updateRubric(3, 3, this)" class="rubric-opt-3 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">3 · Bueno</button>
+                <button type="button" onclick="updateRubric(3, 2, this)" class="rubric-opt-3 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">2 · Básico</button>
+                <button type="button" onclick="updateRubric(3, 1, this)" class="rubric-opt-3 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">1 · Inicial</button>
+              </div>
+            </div>
+
+            <!-- Criterio 5 -->
+            <div class="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-6">
+                <h3 class="font-display font-semibold text-base text-petrol">5. Utilidad Comunitaria y Protección al Usuario</h3>
+                <p class="text-xs text-charcoal-muted mt-1">Incluye líneas directas de Jalisco, colectivos locales, anonimato y privacidad mediante Salida Rápida.</p>
+              </div>
+              <div class="lg:col-span-6 grid grid-cols-4 gap-2">
+                <button type="button" onclick="updateRubric(4, 4, this)" class="rubric-opt-4 py-2 px-2 rounded-xl text-xs font-semibold bg-petrol text-white border border-petrol">4 · Logrado</button>
+                <button type="button" onclick="updateRubric(4, 3, this)" class="rubric-opt-4 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">3 · Bueno</button>
+                <button type="button" onclick="updateRubric(4, 2, this)" class="rubric-opt-4 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">2 · Básico</button>
+                <button type="button" onclick="updateRubric(4, 1, this)" class="rubric-opt-4 py-2 px-2 rounded-xl text-xs font-medium bg-white text-charcoal border border-cardborder hover:border-petrol">1 · Inicial</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Oportunidades, Desafíos y Soluciones Creativas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+          <div class="pocket-card p-6">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-sage-soft text-sage-dark text-xs font-semibold mb-3">Oportunidades</span>
+            <h3 class="font-display font-bold text-lg text-petrol">Diseño centrado en la contención</h3>
+            <p class="text-sm text-charcoal-muted mt-2">
+              Transformar protocolos legales extensos en una guía de bolsillo escaneable permite que personas bajo estrés tomen decisiones informadas en segundos.
+            </p>
+          </div>
+
+          <div class="pocket-card p-6">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-terracotta-soft text-terracotta-dark text-xs font-semibold mb-3">Desafíos</span>
+            <h3 class="font-display font-bold text-lg text-petrol">Privacidad y carga emocional</h3>
+            <p class="text-sm text-charcoal-muted mt-2">
+              Comunicar la urgencia real (como falsas ofertas de empleo en Jalisco) sin caer en estéticas alarmistas ni exponer datos sensibles de quien consulta la web.
+            </p>
+          </div>
+
+          <div class="pocket-card p-6">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-petrol-light text-petrol text-xs font-semibold mb-3">Soluciones Creativas</span>
+            <h3 class="font-display font-bold text-lg text-petrol">Salida Rápida y Tarjeta de Salida</h3>
+            <p class="text-sm text-charcoal-muted mt-2">
+              Incorporar un botón discreto de escape hacia una pantalla neutra del clima y un generador de mensajes preventivos listos para compartir por WhatsApp.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER DE UTILIDAD RÁPIDA (LÍNEAS LOCALES Y COLECTIVOS EN JALISCO)    -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-cardborder mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b border-cardborder">
+        <!-- Líneas Directas de Emergencia en Jalisco -->
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-terracotta-dark">Líneas Directas en Jalisco (24 horas)</span>
+          <h3 class="font-display font-bold text-lg text-petrol mt-1">Atención y Búsqueda Inmediata</h3>
+          <div class="flex flex-wrap gap-2.5 mt-4">
+            <a href="tel:911" class="px-4 py-2.5 rounded-xl bg-petrol hover:bg-petrol-hover text-white text-xs sm:text-sm font-medium transition-colors inline-flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Llamar al 911
+            </a>
+            <a href="tel:3331456314" class="px-4 py-2.5 rounded-xl bg-sage-soft hover:bg-sage text-sage-dark hover:text-white border border-sage/30 text-xs sm:text-sm font-medium transition-colors">
+              COBUPEJ: 33 3145 6314
+            </a>
+            <a href="tel:089" class="px-4 py-2.5 rounded-xl bg-bone hover:bg-petrol-light text-petrol border border-cardborder text-xs sm:text-sm font-medium transition-colors">
+              Denuncia Anónima: 089
+            </a>
+          </div>
+        </div>
+
+        <!-- Colectivos de Acompañamiento en Jalisco -->
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-sage-dark">Redes Solidarias</span>
+          <h3 class="font-display font-bold text-lg text-petrol mt-1">Colectivos de Apoyo en Jalisco</h3>
+          <p class="text-xs text-charcoal-muted mt-1">Organizaciones de familias que brindan orientación y acompañamiento humano:</p>
+          <ul class="mt-3 space-y-1.5 text-sm text-charcoal">
+            <li>• <strong>FUNDEJ</strong> — Familias Unidas por Nuestros Desaparecidos Jalisco</li>
+            <li>• <strong>Colectivo Luz de Esperanza</strong> — Búsqueda y acompañamiento en Jalisco</li>
+            <li>• <strong>Por Amor a Ellxs</strong> — Red de familias buscadoras</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-charcoal-muted">
+        <p>Red de Cuidado Jalisco — Guía de Bolsillo Digital · Prototipo de diseño centrado en la calma y la comunidad.</p>
+        <button onclick="triggerQuickExit()" class="text-terracotta-dark hover:underline font-medium">Activar Salida Rápida</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- NOTIFICACIÓN DISCRETA (TOAST SERENO) -->
+  <div id="calm-toast" class="fixed bottom-5 right-5 z-40 hidden bg-petrol text-white px-4 py-3 rounded-xl shadow-md text-xs sm:text-sm font-medium transition-opacity duration-200">
+    <span id="calm-toast-text">Texto copiado</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DE INTERACTIVIDAD                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Navegación entre las 4 secciones clave
+    function switchSection(sectionId) {
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+
+      const targetPanel = document.getElementById(`panel-${sectionId}`);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Actualizar estado visual de pestañas
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === sectionId;
+        if (isActive) {
+          btn.classList.add('bg-petrol', 'text-white');
+          btn.classList.remove('text-charcoal-muted', 'text-charcoal');
+        } else {
+          btn.classList.remove('bg-petrol', 'text-white');
+          btn.classList.add('text-charcoal-muted');
+        }
+      });
+    }
+
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    // 2. Navegación directa desde los botones del Hero hacia una tarjeta específica
+    function goToPreventionTopic(topic) {
+      switchSection('prevencion');
+      setTimeout(() => {
+        const card = document.getElementById(`card-${topic}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.borderColor = '#1E3F4D';
+          setTimeout(() => {
+            card.style.borderColor = '';
+          }, 1600);
+        }
+      }, 150);
+    }
+
+    // 3. Salida Rápida (Privacidad inmediata)
+    function triggerQuickExit() {
+      document.getElementById('quick-exit-screen').classList.remove('hidden');
+      document.title = 'Pronóstico del Tiempo · Guadalajara';
+    }
+
+    function restoreFromQuickExit() {
+      document.getElementById('quick-exit-screen').classList.add('hidden');
+      document.title = 'Red de Cuidado Jalisco — Guía de Bolsillo Digital';
+    }
+
+    // 4. Acordeones desplegables
+    function toggleAccordion(button) {
+      const item = button.parentElement;
+      const wasOpen = item.classList.contains('open');
+      // Cerrar hermanos en el mismo contenedor
+      item.parentElement.querySelectorAll('.accordion-item').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) {
+        item.classList.add('open');
+      }
+    }
+
+    // 5. Formulario Dual: Tarjeta Personal de Salida vs Aviso Comunitario
+    function setFormMode(mode) {
+      const btnTarjeta = document.getElementById('mode-btn-tarjeta');
+      const btnAviso = document.getElementById('mode-btn-aviso');
+      const wrapTarjeta = document.getElementById('form-wrapper-tarjeta');
+      const wrapAviso = document.getElementById('form-wrapper-aviso');
+
+      if (mode === 'tarjeta') {
+        btnTarjeta.classList.add('bg-petrol', 'text-white');
+        btnTarjeta.classList.remove('text-charcoal-muted');
+        btnAviso.classList.remove('bg-petrol', 'text-white');
+        btnAviso.classList.add('text-charcoal-muted');
+        wrapTarjeta.classList.remove('hidden');
+        wrapAviso.classList.add('hidden');
+      } else {
+        btnAviso.classList.add('bg-petrol', 'text-white');
+        btnAviso.classList.remove('text-charcoal-muted');
+        btnTarjeta.classList.remove('bg-petrol', 'text-white');
+        btnTarjeta.classList.add('text-charcoal-muted');
+        wrapAviso.classList.remove('hidden');
+        wrapTarjeta.classList.add('hidden');
+      }
+    }
+
+    function generatePocketCard(e) {
+      e.preventDefault();
+      const name = document.getElementById('card-user-name').value.trim();
+      const contact = document.getElementById('card-trusted-contact').value.trim();
+      const route = document.getElementById('card-route').value.trim();
+      const outfit = document.getElementById('card-outfit').value.trim();
+
+      const summary = `Red de Cuidado · Aviso preventivo de ${name}: Hoy me traslado por "${route}". Llevo: ${outfit}. Contacto de confianza: ${contact}. Te aviso al llegar.`;
+      document.getElementById('pocket-card-preview').textContent = summary;
+      document.getElementById('generated-pocket-card').classList.remove('hidden');
+      showCalmToast('Tarjeta preventiva lista para compartir');
+    }
+
+    function copyPocketSummary() {
+      const text = document.getElementById('pocket-card-preview').textContent;
+      copyTextSafe(text, 'Mensaje preventivo copiado');
+    }
+
+    function toggleAvisoContact() {
+      const isAnon = document.getElementById('aviso-anonimo').checked;
+      const field = document.getElementById('aviso-contact-field');
+      field.classList.toggle('hidden', isAnon);
+    }
+
+    function submitCommunityReport(e) {
+      e.preventDefault();
+      const folio = `RCJ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      document.getElementById('aviso-folio').textContent = folio;
+      document.getElementById('community-report-form').classList.add('hidden');
+      document.getElementById('aviso-confirmation').classList.remove('hidden');
+      showCalmToast('Aviso registrado con confidencialidad');
+    }
+
+    function resetAvisoForm() {
+      document.getElementById('community-report-form').reset();
+      document.getElementById('aviso-contact-field').classList.add('hidden');
+      document.getElementById('aviso-confirmation').classList.add('hidden');
+      document.getElementById('community-report-form').classList.remove('hidden');
+    }
+
+    // 6. Rúbrica Interactiva de Evaluación UX
+    let uxScores = [4, 4, 4, 4, 4];
+
+    function updateRubric(index, value, clickedBtn) {
+      uxScores[index] = value;
+      document.querySelectorAll(`.rubric-opt-${index}`).forEach(btn => {
+        btn.classList.remove('bg-petrol', 'text-white', 'border-petrol', 'font-semibold');
+        btn.classList.add('bg-white', 'text-charcoal', 'border-cardborder', 'font-medium');
+      });
+      clickedBtn.classList.remove('bg-white', 'text-charcoal', 'border-cardborder', 'font-medium');
+      clickedBtn.classList.add('bg-petrol', 'text-white', 'border-petrol', 'font-semibold');
+
+      const total = uxScores.reduce((a, b) => a + b, 0);
+      document.getElementById('ux-total-score').textContent = `${total} / 20`;
+
+      const label = document.getElementById('ux-level-label');
+      if (total >= 18) {
+        label.textContent = 'Sobresaliente';
+        label.className = 'px-3 py-1 rounded-lg bg-sage text-white text-xs font-semibold';
+      } else if (total >= 14) {
+        label.textContent = 'Satisfactorio';
+        label.className = 'px-3 py-1 rounded-lg bg-petrol text-white text-xs font-semibold';
+      } else {
+        label.textContent = 'En mejora';
+        label.className = 'px-3 py-1 rounded-lg bg-terracotta text-white text-xs font-semibold';
+      }
+    }
+
+    // 7. Utilidades (Portapapeles y Toast)
+    function copyTextSafe(text, feedback) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showCalmToast(feedback);
+      } catch (err) {
+        showCalmToast('No se pudo copiar');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer;
+    function showCalmToast(message) {
+      const toast = document.getElementById('calm-toast');
+      document.getElementById('calm-toast-text').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
